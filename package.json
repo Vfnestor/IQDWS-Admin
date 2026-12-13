@@ -1,0 +1,11 @@
+{
+  "name":"iqdws-admin","version":"0.1.0","private":true,
+  "description":"Standalone IQDWS system administration desktop console","main":"src/main.cjs",
+  "scripts":{"start":"electron .","dist:win":"electron-builder --win nsis"},
+  "devDependencies":{"electron":"^34.0.0","electron-builder":"^25.1.8"},
+  "build":{"appId":"ir.iqdws.admin","productName":"IQDWS Admin","directories":{"output":"release"},
+    "files":["src/**/*","package.json"],
+    "win":{"target":["nsis"],"artifactName":"IQDWS-Admin-Setup-${version}.${ext}"},
+    "nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,
+      "createDesktopShortcut":true,"createStartMenuShortcut":true}}
+}
