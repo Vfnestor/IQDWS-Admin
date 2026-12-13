@@ -1,16 +1,26 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://localhost:3000">
-<title>IQDWS Admin</title>
-<style>
-:root{font-family:Tahoma,"Segoe UI",sans-serif}body{margin:0;background:#f3f5f8;color:#172033}
-header{background:#202b42;color:white;padding:22px 32px}main{max-width:1050px;margin:48px auto;padding:0 24px}
-.panel{background:white;border:1px solid #dce2ea;border-radius:12px;padding:28px}.muted{color:#657187}
-</style></head>
-<body><header><strong>IQDWS Admin | کنسول مدیریت سامانه</strong></header>
-<main><section class="panel"><h1>کنسول مستقل مدیر سیستم</h1>
-<p>مدیریت هویت، ساختار سازمانی، نقش‌ها، مجوزها و تنظیمات سامانه در این برنامه توسعه می‌یابد.</p>
-<p class="muted" id="runtime">در حال بررسی محیط اجرا...</p></section></main>
-<script src="./renderer.js"></script></body></html>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+  <title>IQDWS Admin</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./renderer.js" defer></script>
+</head>
+<body>
+  <header><strong>IQDWS Admin | کنسول مدیریت سامانه</strong><span>System Administration</span></header>
+  <main>
+    <section class="panel">
+      <p class="eyebrow">ADMIN CONSOLE · PHASE 1</p>
+      <h1>زیرساخت کنسول مدیریت آماده است</h1>
+      <p>این برنامه مستقل است و از طریق پل IPC محدودشده به سرویس مشترک متصل می‌شود.</p>
+      <div class="runtime" id="runtime" role="status" aria-live="polite">در حال دریافت اطلاعات محیط اجرا...</div>
+      <div class="health-row">
+        <button id="health-button" type="button">بررسی ارتباط با سرور</button>
+        <span id="health-status" role="status" aria-live="polite">هنوز بررسی نشده است</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
