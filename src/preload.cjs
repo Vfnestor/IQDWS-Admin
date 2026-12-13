@@ -1,4 +1,8 @@
-const { contextBridge } = require("electron");
-contextBridge.exposeInMainWorld("iqdwsAdmin",Object.freeze({
-  application:"IQDWS Admin",version:"0.1.0",platform:process.platform
+'use strict';
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('iqdwsAdmin', Object.freeze({
+  getRuntime: () => ipcRenderer.invoke('iqdws:get-runtime'),
+  checkApiHealth: () => ipcRenderer.invoke('iqdws:check-api-health')
 }));
