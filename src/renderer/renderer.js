@@ -87,7 +87,7 @@ function renderSettings(parent) {
   form.addEventListener('submit', async e => { e.preventDefault(); save.disabled = true; const result = await bridge.updateSettings([
     { key: 'maintenanceBanner', value: banner.value, expectedVersion: values.maintenanceBanner.version },
     { key: 'supportEmail', value: email.value, expectedVersion: values.supportEmail.version }
-  ]); save.disabled = false; if (!result.ok) return message(form, errorText(result.code), true); const refreshed = await bridge.getConfiguration(); if (refreshed.ok) config = refreshed.data; message(form, 'هر دو تنظیم در یک تراکنش ذخیره شدند.'); });
+  ]); save.disabled = false; if (!result.ok) return message(form, errorText(result.code), true); const refreshed = await bridge.getConfiguration(); if (refreshed.ok) { config = refreshed.data; for (const item of config.settings) values[item.key] = item; } message(form, 'هر دو تنظیم در یک تراکنش ذخیره شدند.'); });
   parent.append(form);
   const themeForm = el('form', undefined, 'form wide theme-form'); themeForm.append(el('h2', 'هویت بصری')); const brand = el('input'); brand.maxLength = 80; brand.required = true; brand.value = config.theme.brandName;
   const primary = el('input'); primary.type = 'color'; primary.value = config.theme.primaryColor; const accent = el('input'); accent.type = 'color'; accent.value = config.theme.accentColor;
