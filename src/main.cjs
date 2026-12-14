@@ -59,16 +59,20 @@ async function resolveUser(token) {
 }
 async function acceptTokens(tokens) {
   const user = await resolveUser(tokens.accessToken);
-  accessToken = tokens.accessToken;
-  await persistRefreshToken(tokens.refreshToken);
   if (user.role !== 'system_admin') {
     try { await apiRequest('api/v1/auth/logout', { method: 'POST', token: tokens.accessToken }); } catch {}
     throw Object.assign(new Error('FORBIDDEN'), { code: 'FORBIDDEN' });
   }
+  await persistRefreshToken(tokens.refreshToken);
+  accessToken = tokens.accessToken;
   return { ok: true, user };
 }
+function requireAccessToken() {
+  if (!accessToken) throw Object.assign(new Error('SESSION_EXPIRED'), { code: 'SESSION_EXPIRED' });
+  return accessToken;
+}
 
-ipcMain.handle('iqdws:get-runtime', (event) => {
+ipcMain.handle('iqdws:get-runtime', event => {
   assertTrustedMainFrame(event);
   return { application: 'IQDWS Admin', version: app.getVersion(), platform: process.platform };
 });
@@ -79,7 +83,7 @@ ipcMain.handle('iqdws:auth-login', async (event, credentials) => {
     return await acceptTokens(tokens);
   } catch (error) { await clearStoredSession(); return { ok: false, code: error.code || 'AUTH_UNAVAILABLE' }; }
 });
-ipcMain.handle('iqdws:auth-restore', async (event) => {
+ipcMain.handle('iqdws:auth-restore', async event => {
   assertTrustedMainFrame(event);
   try {
     const refreshToken = await readRefreshToken();
@@ -91,17 +95,50 @@ ipcMain.handle('iqdws:auth-restore', async (event) => {
 ipcMain.handle('iqdws:auth-change-password', async (event, credentials) => {
   assertTrustedMainFrame(event);
   try {
-    if (!accessToken) throw Object.assign(new Error('SESSION_EXPIRED'), { code: 'SESSION_EXPIRED' });
-    const result = await apiRequest('api/v1/auth/change-password', { method: 'POST', body: credentials, token: accessToken });
+    const result = await apiRequest('api/v1/auth/change-password', { method: 'POST', body: credentials, token: requireAccessToken() });
     return { ok: true, user: result.user };
   } catch (error) { return { ok: false, code: error.code || 'AUTH_UNAVAILABLE' }; }
 });
-ipcMain.handle('iqdws:auth-logout', async (event) => {
+ipcMain.handle('iqdws:auth-logout', async event => {
   assertTrustedMainFrame(event);
   try { if (accessToken) await apiRequest('api/v1/auth/logout', { method: 'POST', token: accessToken }); }
   catch { /* Local credentials are always cleared even when the API is unreachable. */ }
   await clearStoredSession();
   return { ok: true };
+});
+ipcMain.handle('iqdws:admin-configuration', async event => {
+  assertTrustedMainFrame(event);
+  try { return { ok: true, data: await apiRequest('api/v1/admin/configuration', { token: requireAccessToken() }) }; }
+  catch (error) { return { ok: false, code: error.code || 'ADMIN_API_FAILED' }; }
+});
+ipcMain.handle('iqdws:admin-menu', async event => {
+  assertTrustedMainFrame(event);
+  try { return { ok: true, data: await apiRequest('api/v1/admin/menu', { token: requireAccessToken() }) }; }
+  catch (error) { return { ok: false, code: error.code || 'ADMIN_API_FAILED' }; }
+});
+ipcMain.handle('iqdws:admin-update-setting', async (event, input) => {
+  assertTrustedMainFrame(event);
+  try {
+    const key = String(input?.key || '');
+    if (!/^(maintenanceBanner|supportEmail)$/.test(key)) throw Object.assign(new Error('SETTING_KEY_NOT_ALLOWED'), { code: 'SETTING_KEY_NOT_ALLOWED' });
+    return { ok: true, data: await apiRequest(`api/v1/admin/settings/${key}`, {
+      method: 'PUT', body: { value: input.value, expectedVersion: input.expectedVersion }, token: requireAccessToken()
+    }) };
+  } catch (error) { return { ok: false, code: error.code || 'ADMIN_API_FAILED' }; }
+});
+ipcMain.handle('iqdws:admin-update-theme', async (event, input) => {
+  assertTrustedMainFrame(event);
+  try { return { ok: true, data: await apiRequest('api/v1/admin/theme', { method: 'PUT', body: input, token: requireAccessToken() }) }; }
+  catch (error) { return { ok: false, code: error.code || 'ADMIN_API_FAILED' }; }
+});
+ipcMain.handle('iqdws:admin-audit', async (event, query = {}) => {
+  assertTrustedMainFrame(event);
+  try {
+    const params = new URLSearchParams();
+    if (query.limit) params.set('limit', String(query.limit));
+    if (query.before) params.set('before', String(query.before));
+    return { ok: true, data: await apiRequest(`api/v1/admin/audit?${params}`, { token: requireAccessToken() }) };
+  } catch (error) { return { ok: false, code: error.code || 'ADMIN_API_FAILED' }; }
 });
 
 function installNavigationGuards(contents) {
