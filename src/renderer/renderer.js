@@ -46,8 +46,9 @@ async function loadConsole() {
 function renderShell(active) {
   const shell = el('div', undefined, 'shell'); const nav = el('nav', undefined, 'sidebar'); nav.append(el('h2', 'مدیریت سامانه'));
   for (const item of menuItems) nav.append(button(item.label, () => renderShell(item.route), active === item.route ? 'nav-item active' : 'nav-item'));
+  nav.append(button('مدیریت کاربران و دسترسی‌ها', () => renderShell('users'), active === 'users' ? 'nav-item active' : 'nav-item'));
   nav.append(button('خروج', async () => { await bridge.logout(); currentUser = null; renderLogin(); }, 'nav-item logout'));
-  const content = el('section', undefined, 'content'); if (active === 'settings') renderSettings(content); else if (active === 'audit') renderAudit(content); else renderOverview(content);
+  const content = el('section', undefined, 'content'); if (active === 'settings') renderSettings(content); else if (active === 'audit') renderAudit(content); else if (active === 'users') window.iqdwsAdminUsersRender?.(content); else renderOverview(content);
   shell.append(nav, content); root.replaceChildren(shell);
 }
 async function renderOverview(parent) {
