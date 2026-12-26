@@ -1,6 +1,6 @@
 {
   "name": "iqdws-admin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Standalone IQDWS system administration desktop console",
   "main": "src/main.cjs",
